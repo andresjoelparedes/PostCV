@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AplicAut - Automatiza tus Postulaciones</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        .notification {
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .upload-zone {
+            border: 2px dashed #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover {
+            border-color: #667eea;
+            background-color: #f8fafc;
+        }
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-briefcase text-3xl"></i>
+                    <h1 class="text-2xl font-bold">AplicAut</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm opacity-90">Postulaciones hoy: <span id="todayApplications" class="font-bold">0</span></span>
+                    <button id="profileBtn" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-user mr-2"></i>Perfil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-8">
+            <div class="text-center mb-8">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/66f4386b-e35b-4975-8999-e78304f15ff8.png" alt="Professional workspace with multiple computer screens showing job application interfaces, modern office environment with charts and analytics on displays" class="mx-auto mb-6 rounded-lg shadow-lg" />
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Automatiza tu Búsqueda de Empleo</h2>
+                <p class="text-gray-600 text-lg max-w-2xl mx-auto">Sube tu CV y postúlate automáticamente a hasta 30 empleos por día. Optimiza tu tiempo y maximiza tus oportunidades laborales.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                        <i class="fas fa-file-alt text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">CVs Subidos</p>
+                        <p class="text-2xl font-bold text-gray-800" id="uploadedCVs">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-600">
+                        <i class="fas fa-paper-plane text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Aplicaciones Enviadas</p>
+                        <p class="text-2xl font-bold text-gray-800" id="totalApplications">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                        <i class="fas fa-clock text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">En Proceso</p>
+                        <p class="text-2xl font-bold text-gray-800" id="pendingApplications">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+                        <i class="fas fa-chart-line text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Tasa de Respuesta</p>
+                        <p class="text-2xl font-bold text-gray-800" id="responseRate">0%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Upload CV Section -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-upload mr-3 text-blue-600"></i>
+                        Subir Currículum Vitae
+                    </h3>
+                    
+                    <div id="uploadZone" class="upload-zone rounded-lg p-8 text-center mb-6">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-2">Arrastra tu CV aquí o haz clic para seleccionar</p>
+                        <p class="text-sm text-gray-400">Formatos soportados: PDF, DOC, DOCX (Max 5MB)</p>
+                        <input type="file" id="cvFile" class="hidden" accept=".pdf,.doc,.docx">
+                    </div>
+                    
+                    <div id="uploadedFiles" class="space-y-3"></div>
+                    
+                    <button id="uploadBtn" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition font-semibold">
+                        <i class="fas fa-plus mr-2"></i>Seleccionar Archivo
+                    </button>
+                </div>
+
+                <!-- Job Application Settings -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-cogs mr-3 text-purple-600"></i>
+                        Configuración de Postulaciones
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Ubicación Preferida</label>
+                            <input type="text" id="location" placeholder="Ciudad o región" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Salario Mínimo</label>
+                            <input type="number" id="minSalary" placeholder="Salario deseado" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Área de Trabajo</label>
+                            <select id="jobArea" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Seleccionar área</option>
+                                <option value="tecnologia">Tecnología</option>
+                                <option value="marketing">Marketing</option>
+                                <option value="ventas">Ventas</option>
+                                <option value="finanzas">Finanzas</option>
+                                <option value="recursos-humanos">Recursos Humanos</option>
+                                <option value="administracion">Administración</option>
+                                <option value="ingenieria">Ingeniería</option>
+                                <option value="diseno">Diseño</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Modalidad</label>
+                            <select id="workMode" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Cualquiera</option>
+                                <option value="presencial">Presencial</option>
+                                <option value="remoto">Remoto</option>
+                                <option value="hibrido">Híbrido</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Platform Selection -->
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Plataformas de Búsqueda</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center space-x-2 bg-gray-50 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                                <input type="checkbox" id="platform-linkedin" value="linkedin" class="text-blue-600 focus:ring-blue-500" checked>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fab fa-linkedin text-blue-600"></i>
+                                    <span class="text-sm font-medium">LinkedIn</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-gray-50 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                                <input type="checkbox" id="platform-indeed" value="indeed" class="text-blue-600 focus:ring-blue-500" checked>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-briefcase text-blue-800"></i>
+                                    <span class="text-sm font-medium">Indeed</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-gray-50 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                                <input type="checkbox" id="platform-glassdoor" value="glassdoor" class="text-blue-600 focus:ring-blue-500">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-building text-green-600"></i>
+                                    <span class="text-sm font-medium">Glassdoor</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-gray-50 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                                <input type="checkbox" id="platform-zonajobs" value="zonajobs" class="text-blue-600 focus:ring-blue-500" checked>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-globe text-orange-600"></i>
+                                    <span class="text-sm font-medium">ZonaJobs</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-gray-50 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                                <input type="checkbox" id="platform-computrabajo" value="computrabajo" class="text-blue-600 focus:ring-blue-500">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-laptop text-purple-600"></i>
+                                    <span class="text-sm font-medium">Computrabajo</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-gray-50 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                                <input type="checkbox" id="platform-infojobs" value="infojobs" class="text-blue-600 focus:ring-blue-500">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-info-circle text-red-600"></i>
+                                    <span class="text-sm font-medium">InfoJobs</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Skills Section -->
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Habilidades y Competencias</label>
+                        <div class="relative">
+                            <input type="text" id="skillsInput" placeholder="Escribe una habilidad y presiona Enter..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <div id="skillsSuggestions" class="absolute z-10 w-full bg-white border border-gray-300 rounded-lg shadow-lg mt-1 hidden max-h-40 overflow-y-auto"></div>
+                        </div>
+                        <div id="selectedSkills" class="flex flex-wrap gap-2 mt-3"></div>
+                        <div class="mt-3">
+                            <p class="text-xs text-gray-500 mb-2">Categorías sugeridas:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" class="skill-category-btn px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs hover:bg-blue-200" data-category="technical">Técnicas</button>
+                                <button type="button" class="skill-category-btn px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs hover:bg-green-200" data-category="soft">Blandas</button>
+                                <button type="button" class="skill-category-btn px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs hover:bg-purple-200" data-category="languages">Idiomas</button>
+                                <button type="button" class="skill-category-btn px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs hover:bg-orange-200" data-category="certifications">Certificaciones</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Job Positions Section -->
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Puestos de Interés</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="relative">
+                                <input type="text" id="jobPositionsInput" placeholder="Buscar puesto laboral..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <div id="jobPositionsSuggestions" class="absolute z-10 w-full bg-white border border-gray-300 rounded-lg shadow-lg mt-1 hidden max-h-40 overflow-y-auto"></div>
+                            </div>
+                            <div>
+                                <select id="experienceLevel" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">Nivel de Experiencia</option>
+                                    <option value="junior">Junior (0-2 años)</option>
+                                    <option value="semi-senior">Semi-Senior (2-5 años)</option>
+                                    <option value="senior">Senior (5+ años)</option>
+                                    <option value="lead">Lead/Manager</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="selectedPositions" class="flex flex-wrap gap-2 mt-3"></div>
+                        <div class="mt-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Empleo</label>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="flex items-center space-x-2">
+                                    <input type="checkbox" id="job-fulltime" value="fulltime" class="text-blue-600 focus:ring-blue-500" checked>
+                                    <span class="text-sm">Tiempo Completo</span>
+                                </label>
+                                <label class="flex items-center space-x-2">
+                                    <input type="checkbox" id="job-parttime" value="parttime" class="text-blue-600 focus:ring-blue-500">
+                                    <span class="text-sm">Medio Tiempo</span>
+                                </label>
+                                <label class="flex items-center space-x-2">
+                                    <input type="checkbox" id="job-contract" value="contract" class="text-blue-600 focus:ring-blue-500">
+                                    <span class="text-sm">Contrato</span>
+                                </label>
+                                <label class="flex items-center space-x-2">
+                                    <input type="checkbox" id="job-freelance" value="freelance" class="text-blue-600 focus:ring-blue-500">
+                                    <span class="text-sm">Freelance</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Carta de Presentación (Opcional)</label>
+                        <textarea id="coverLetter" rows="4" placeholder="Escribe una carta de presentación personalizada..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="space-y-6">
+                <!-- Application Control -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-rocket mr-3 text-green-600"></i>
+                        Centro de Control
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium text-gray-700">Meta Diaria</span>
+                                <span class="text-sm text-gray-600">30 aplicaciones</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div id="dailyProgress" class="progress-bar bg-green-500 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1" id="progressText">0 de 30 completadas</p>
+                        </div>
+                        
+                        <button id="startApplications" class="w-full bg-green-600 text-white py-3 px-6 rounded-lg hover:bg-green-700 transition font-semibold">
+                            <i class="fas fa-play mr-2"></i>Iniciar Postulaciones
+                        </button>
+                        
+                        <button id="pauseApplications" class="w-full bg-yellow-600 text-white py-3 px-6 rounded-lg hover:bg-yellow-700 transition font-semibold" disabled>
+                            <i class="fas fa-pause mr-2"></i>Pausar Proceso
+                        </button>
+                        
+                        <button id="stopApplications" class="w-full bg-red-600 text-white py-3 px-6 rounded-lg hover:bg-red-700 transition font-semibold" disabled>
+                            <i class="fas fa-stop mr-2"></i>Detener Todo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Applications -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-history mr-3 text-blue-600"></i>
+                        Aplicaciones Recientes
+                    </h3>
+                    
+                    <div id="recentApplications" class="space-y-3">
+                        <p class="text-gray-500 text-center py-4">No hay aplicaciones recientes</p>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-heartbeat mr-3 text-red-600"></i>
+                        Estado del Sistema
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Estado</span>
+                            <span id="systemStatus" class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">En línea</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Velocidad</span>
+                            <span class="text-sm font-medium text-gray-800">2 apps/min</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Última actualización</span>
+                            <span id="lastUpdate" class="text-sm text-gray-600">Hace unos segundos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Log -->
+        <div class="mt-8">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-list mr-3 text-indigo-600"></i>
+                    Registro de Actividad
+                </h3>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-2 px-4 font-medium text-gray-700">Empresa</th>
+                                <th class="text-left py-2 px-4 font-medium text-gray-700">Puesto</th>
+                                <th class="text-left py-2 px-4 font-medium text-gray-700">Estado</th>
+                                <th class="text-left py-2 px-4 font-medium text-gray-700">Fecha</th>
+                                <th class="text-left py-2 px-4 font-medium text-gray-700">Plataforma</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicationLog">
+                            <tr>
+                                <td colspan="5" class="text-center py-8 text-gray-500">
+                                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f136e0e2-1192-41e9-91ce-f86306e0ad1e.png" alt="Empty state illustration showing a clipboard with checkmarks and job application icons in a minimalist style" class="mx-auto mb-4 opacity-50" />
+                                    No hay registros de aplicaciones aún
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notifications -->
+    <div id="notifications" class="fixed top-4 right-4 space-y-2 z-50"></div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>© 2025 AplicAut. Todos los derechos reservados.</p>
+            <p class="text-gray-400 text-sm mt-2">Automatiza tu búsqueda de empleo de manera inteligente</p>
+        </div>
+    </footer>
+
+    <script>
+        // Application State
+        let applicationState = {
+            isRunning: false,
+            isPaused: false,
+            totalApplications: 0,
+            todayApplications: 0,
+            uploadedCVs: 0,
+            applications: [],
+            currentCV: null,
+            selectedPlatforms: ['linkedin', 'indeed', 'zonajobs'],
+            selectedSkills: [],
+            selectedPositions: [],
+            experienceLevel: '',
+            jobTypes: ['fulltime']
+        };
+
+        // Skills database
+        const skillsDatabase = {
+            technical: [
+                'JavaScript', 'Python', 'Java', 'C#', 'PHP', 'React', 'Angular', 'Vue.js', 'Node.js', 'Express',
+                'Django', 'Flask', 'Spring Boot', '.NET', 'Laravel', 'HTML', 'CSS', 'SASS', 'Bootstrap', 'Tailwind CSS',
+                'MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Git', 'Docker', 'Kubernetes', 'AWS', 'Azure', 'Google Cloud',
+                'Linux', 'Windows Server', 'Apache', 'Nginx', 'Jenkins', 'CI/CD', 'Agile', 'Scrum', 'REST API', 'GraphQL',
+                'Machine Learning', 'Data Analysis', 'SQL', 'NoSQL', 'Microservices', 'DevOps', 'Cybersecurity', 'Blockchain'
+            ],
+            soft: [
+                'Liderazgo', 'Trabajo en Equipo', 'Comunicación', 'Resolución de Problemas', 'Pensamiento Crítico',
+                'Adaptabilidad', 'Creatividad', 'Gestión del Tiempo', 'Negociación', 'Presentaciones', 'Mentoring',
+                'Planificación Estratégica', 'Toma de Decisiones', 'Inteligencia Emocional', 'Multitasking', 'Proactividad'
+            ],
+            languages: [
+                'Español (Nativo)', 'Inglés (Básico)', 'Inglés (Intermedio)', 'Inglés (Avanzado)', 'Inglés (Fluido)',
+                'Portugués', 'Francés', 'Alemán', 'Italiano', 'Chino Mandarín', 'Japonés', 'Coreano'
+            ],
+            certifications: [
+                'AWS Certified', 'Microsoft Azure', 'Google Cloud Professional', 'Scrum Master', 'PMP', 'ITIL',
+                'Cisco CCNA', 'CompTIA Security+', 'Oracle Certified', 'Salesforce Certified', 'Adobe Certified',
+                'Google Analytics', 'HubSpot Certified', 'Facebook Blueprint', 'LinkedIn Learning'
+            ]
+        };
+
+        // Job positions by area
+        const jobPositionsByArea = {
+            tecnologia: [
+                'Desarrollador Frontend', 'Desarrollador Backend', 'Full Stack Developer', 'DevOps Engineer',
+                'Data Scientist', 'Machine Learning Engineer', 'QA Tester', 'Scrum Master', 'Product Owner',
+                'UI/UX Designer', 'Arquitecto de Software', 'Administrador de Sistemas', 'Cybersecurity Analyst',
+                'Database Administrator', 'Cloud Engineer', 'Mobile Developer', 'Game Developer'
+            ],
+            marketing: [
+                'Digital Marketing Specialist', 'Content Marketing Manager', 'SEO Specialist', 'SEM Specialist',
+                'Social Media Manager', 'Brand Manager', 'Marketing Analyst', 'Email Marketing Specialist',
+                'Growth Hacker', 'Influencer Marketing Manager', 'Marketing Automation Specialist'
+            ],
+            ventas: [
+                'Sales Representative', 'Account Manager', 'Business Development Manager', 'Sales Manager',
+                'Inside Sales Representative', 'Key Account Manager', 'Sales Analyst', 'Customer Success Manager',
+                'Pre-Sales Consultant', 'Territory Manager'
+            ],
+            finanzas: [
+                'Financial Analyst', 'Accountant', 'Controller', 'CFO', 'Investment Analyst', 'Risk Analyst',
+                'Treasury Analyst', 'Tax Specialist', 'Auditor', 'Credit Analyst', 'Budget Analyst'
+            ],
+            'recursos-humanos': [
+                'HR Generalist', 'Recruiter', 'HR Business Partner', 'Compensation Analyst', 'Training Specialist',
+                'Employee Relations Specialist', 'HR Manager', 'Talent Acquisition Specialist', 'HRIS Analyst'
+            ],
+            administracion: [
+                'Administrative Assistant', 'Office Manager', 'Executive Assistant', 'Operations Manager',
+                'Project Coordinator', 'Business Analyst', 'Process Improvement Specialist'
+            ],
+            ingenieria: [
+                'Software Engineer', 'Mechanical Engineer', 'Civil Engineer', 'Electrical Engineer',
+                'Industrial Engineer', 'Chemical Engineer', 'Environmental Engineer', 'Quality Engineer'
+            ],
+            diseno: [
+                'Graphic Designer', 'Web Designer', 'UI Designer', 'UX Designer', 'Product Designer',
+                'Motion Graphics Designer', 'Brand Designer', 'Illustrator', '3D Designer'
+            ]
+        };
+
+        // Enhanced mock companies and jobs for demonstration
+        const mockJobsByPlatform = {
+            linkedin: [
+                { company: "Microsoft", position: "Software Engineer", salary: "$80,000 - $120,000" },
+                { company: "Google", position: "Product Manager", salary: "$90,000 - $140,000" },
+                { company: "Amazon", position: "Data Scientist", salary: "$85,000 - $130,000" },
+                { company: "Meta", position: "Frontend Developer", salary: "$75,000 - $115,000" },
+                { company: "Apple", position: "iOS Developer", salary: "$80,000 - $125,000" },
+                { company: "Netflix", position: "DevOps Engineer", salary: "$85,000 - $135,000" },
+                { company: "Spotify", position: "Backend Developer", salary: "$70,000 - $110,000" },
+                { company: "Uber", position: "Full Stack Developer", salary: "$75,000 - $120,000" }
+            ],
+            indeed: [
+                { company: "TechStart Inc", position: "Junior Developer", salary: "$45,000 - $65,000" },
+                { company: "InnovaCorp", position: "Marketing Specialist", salary: "$40,000 - $60,000" },
+                { company: "DataFlow", position: "Business Analyst", salary: "$50,000 - $70,000" },
+                { company: "CloudSys", position: "System Administrator", salary: "$55,000 - $75,000" },
+                { company: "WebSolutions", position: "Web Developer", salary: "$45,000 - $68,000" },
+                { company: "DigitalAge", position: "SEO Specialist", salary: "$35,000 - $55,000" },
+                { company: "TechFlow", position: "QA Tester", salary: "$40,000 - $60,000" }
+            ],
+            glassdoor: [
+                { company: "Enterprise Corp", position: "Senior Analyst", salary: "$65,000 - $85,000" },
+                { company: "Global Tech", position: "Project Manager", salary: "$70,000 - $95,000" },
+                { company: "Innovation Labs", position: "Research Scientist", salary: "$75,000 - $100,000" },
+                { company: "Future Systems", position: "Solutions Architect", salary: "$80,000 - $110,000" },
+                { company: "NextGen Tech", position: "Technical Lead", salary: "$85,000 - $115,000" }
+            ],
+            zonajobs: [
+                { company: "Mercado Libre", position: "Desarrollador Python", salary: "$60,000 - $80,000" },
+                { company: "Globant", position: "Analista Funcional", salary: "$45,000 - $65,000" },
+                { company: "Accenture", position: "Consultor IT", salary: "$50,000 - $70,000" },
+                { company: "IBM Argentina", position: "Desarrollador Java", salary: "$55,000 - $75,000" },
+                { company: "Despegar", position: "Frontend Developer", salary: "$50,000 - $70,000" }
+            ],
+            computrabajo: [
+                { company: "Banco Santander", position: "Analista de Sistemas", salary: "$45,000 - $65,000" },
+                { company: "Telecom", position: "Soporte Técnico", salary: "$35,000 - $50,000" },
+                { company: "YPF", position: "Ingeniero de Software", salary: "$55,000 - $75,000" },
+                { company: "Claro", position: "Administrador de Redes", salary: "$40,000 - $60,000" }
+            ],
+            infojobs: [
+                { company: "Indra", position: "Consultor SAP", salary: "$60,000 - $80,000" },
+                { company: "Capgemini", position: "Desarrollador .NET", salary: "$50,000 - $70,000" },
+                { company: "Everis", position: "Scrum Master", salary: "$55,000 - $75,000" },
+                { company: "Deloitte", position: "Business Intelligence", salary: "$60,000 - $85,000" }
+            ]
+        };
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            loadStoredData();
+            updateStats();
+            updateLastUpdate();
+        });
+
+        // Event Listeners
+        function initializeEventListeners() {
+            // File upload
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('cvFile');
+            const uploadBtn = document.getElementById('uploadBtn');
+
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileUpload);
+
+            // Drag and drop
+            uploadZone.addEventListener('dragover', handleDragOver);
+            uploadZone.addEventListener('dragleave', handleDragLeave);
+            uploadZone.addEventListener('drop', handleFileDrop);
+            uploadZone.addEventListener('click', () => fileInput.click());
+
+            // Application controls
+            document.getElementById('startApplications').addEventListener('click', startApplicationProcess);
+            document.getElementById('pauseApplications').addEventListener('click', pauseApplicationProcess);
+            document.getElementById('stopApplications').addEventListener('click', stopApplicationProcess);
+
+            // Platform selection
+            initializePlatformSelection();
+
+            // Skills functionality
+            initializeSkillsSection();
+
+            // Job positions functionality
+            initializeJobPositionsSection();
+        }
+
+        // Platform Selection
+        function initializePlatformSelection() {
+            const platformCheckboxes = document.querySelectorAll('input[type="checkbox"][id^="platform-"]');
+            platformCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateSelectedPlatforms);
+            });
+        }
+
+        function updateSelectedPlatforms() {
+            const selectedPlatforms = [];
+            const platformCheckboxes = document.querySelectorAll('input[type="checkbox"][id^="platform-"]:checked');
+            platformCheckboxes.forEach(checkbox => {
+                selectedPlatforms.push(checkbox.value);
+            });
+            applicationState.selectedPlatforms = selectedPlatforms;
+        }
+
+        // Skills Section
+        function initializeSkillsSection() {
+            const skillsInput = document.getElementById('skillsInput');
+            const skillsSuggestions = document.getElementById('skillsSuggestions');
+            const categoryButtons = document.querySelectorAll('.skill-category-btn');
+
+            skillsInput.addEventListener('input', handleSkillsInput);
+            skillsInput.addEventListener('keydown', handleSkillsKeydown);
+            skillsInput.addEventListener('blur', () => {
+                setTimeout(() => skillsSuggestions.classList.add('hidden'), 200);
+            });
+
+            categoryButtons.forEach(btn => {
+                btn.addEventListener('click', () => showSkillCategory(btn.dataset.category));
+            });
+        }
+
+        function handleSkillsInput(event) {
+            const query = event.target.value.toLowerCase();
+            const suggestions = document.getElementById('skillsSuggestions');
+            
+            if (query.length < 2) {
+                suggestions.classList.add('hidden');
+                return;
+            }
+
+            const allSkills = Object.values(skillsDatabase).flat();
+            const filteredSkills = allSkills.filter(skill => 
+                skill.toLowerCase().includes(query) && 
+                !applicationState.selectedSkills.includes(skill)
+            ).slice(0, 8);
+
+            if (filteredSkills.length > 0) {
+                suggestions.innerHTML = filteredSkills.map(skill => 
+                    `<div class="px-4 py-2 hover:bg-gray-100 cursor-pointer" onclick="addSkill('${skill}')">${skill}</div>`
+                ).join('');
+                suggestions.classList.remove('hidden');
+            } else {
+                suggestions.classList.add('hidden');
+            }
+        }
+
+        function handleSkillsKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const skill = event.target.value.trim();
+                if (skill) {
+                    addSkill(skill);
+                    event.target.value = '';
+                }
+            }
+        }
+
+        function showSkillCategory(category) {
+            const suggestions = document.getElementById('skillsSuggestions');
+            const skills = skillsDatabase[category].filter(skill => 
+                !applicationState.selectedSkills.includes(skill)
+            );
+
+            if (skills.length > 0) {
+                suggestions.innerHTML = skills.map(skill => 
+                    `<div class="px-4 py-2 hover:bg-gray-100 cursor-pointer" onclick="addSkill('${skill}')">${skill}</div>`
+                ).join('');
+                suggestions.classList.remove('hidden');
+            }
+        }
+
+        function addSkill(skill) {
+            if (!applicationState.selectedSkills.includes(skill)) {
+                applicationState.selectedSkills.push(skill);
+                updateSkillsDisplay();
+                document.getElementById('skillsInput').value = '';
+                document.getElementById('skillsSuggestions').classList.add('hidden');
+            }
+        }
+
+        function removeSkill(skill) {
+            applicationState.selectedSkills = applicationState.selectedSkills.filter(s => s !== skill);
+            updateSkillsDisplay();
+        }
+
+        function updateSkillsDisplay() {
+            const container = document.getElementById('selectedSkills');
+            container.innerHTML = applicationState.selectedSkills.map(skill => 
+                `<span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800">
+                    ${skill}
+                    <button onclick="removeSkill('${skill}')" class="ml-2 text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </span>`
+            ).join('');
+        }
+
+        // Job Positions Section
+        function initializeJobPositionsSection() {
+            const jobPositionsInput = document.getElementById('jobPositionsInput');
+            const jobPositionsSuggestions = document.getElementById('jobPositionsSuggestions');
+            const experienceLevel = document.getElementById('experienceLevel');
+            const jobTypeCheckboxes = document.querySelectorAll('input[type="checkbox"][id^="job-"]');
+
+            jobPositionsInput.addEventListener('input', handleJobPositionsInput);
+            jobPositionsInput.addEventListener('keydown', handleJobPositionsKeydown);
+            jobPositionsInput.addEventListener('blur', () => {
+                setTimeout(() => jobPositionsSuggestions.classList.add('hidden'), 200);
+            });
+
+            experienceLevel.addEventListener('change', (e) => {
+                applicationState.experienceLevel = e.target.value;
+            });
+
+            jobTypeCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateJobTypes);
+            });
+
+            // Update job positions when job area changes
+            const jobAreaSelect = document.getElementById('jobArea');
+            jobAreaSelect.addEventListener('change', updateJobPositionsSuggestions);
+        }
+
+        function handleJobPositionsInput(event) {
+            const query = event.target.value.toLowerCase();
+            const suggestions = document.getElementById('jobPositionsSuggestions');
+            
+            if (query.length < 2) {
+                suggestions.classList.add('hidden');
+                return;
+            }
+
+            const jobArea = document.getElementById('jobArea').value;
+            let allPositions = [];
+            
+            if (jobArea && jobPositionsByArea[jobArea]) {
+                allPositions = jobPositionsByArea[jobArea];
+            } else {
+                allPositions = Object.values(jobPositionsByArea).flat();
+            }
+
+            const filteredPositions = allPositions.filter(position => 
+                position.toLowerCase().includes(query) && 
+                !applicationState.selectedPositions.includes(position)
+            ).slice(0, 8);
+
+            if (filteredPositions.length > 0) {
+                suggestions.innerHTML = filteredPositions.map(position => 
+                    `<div class="px-4 py-2 hover:bg-gray-100 cursor-pointer" onclick="addJobPosition('${position}')">${position}</div>`
+                ).join('');
+                suggestions.classList.remove('hidden');
+            } else {
+                suggestions.classList.add('hidden');
+            }
+        }
+
+        function handleJobPositionsKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const position = event.target.value.trim();
+                if (position) {
+                    addJobPosition(position);
+                    event.target.value = '';
+                }
+            }
+        }
+
+        function updateJobPositionsSuggestions() {
+            // Clear current suggestions when job area changes
+            document.getElementById('jobPositionsSuggestions').classList.add('hidden');
+        }
+
+        function addJobPosition(position) {
+            if (!applicationState.selectedPositions.includes(position)) {
+                applicationState.selectedPositions.push(position);
+                updateJobPositionsDisplay();
+                document.getElementById('jobPositionsInput').value = '';
+                document.getElementById('jobPositionsSuggestions').classList.add('hidden');
+            }
+        }
+
+        function removeJobPosition(position) {
+            applicationState.selectedPositions = applicationState.selectedPositions.filter(p => p !== position);
+            updateJobPositionsDisplay();
+        }
+
+        function updateJobPositionsDisplay() {
+            const container = document.getElementById('selectedPositions');
+            container.innerHTML = applicationState.selectedPositions.map(position => 
+                `<span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">
+                    ${position}
+                    <button onclick="removeJobPosition('${position}')" class="ml-2 text-green-600 hover:text-green-800">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </span>`
+            ).join('');
+        }
+
+        function updateJobTypes() {
+            const selectedTypes = [];
+            const jobTypeCheckboxes = document.querySelectorAll('input[type="checkbox"][id^="job-"]:checked');
+            jobTypeCheckboxes.forEach(checkbox => {
+                selectedTypes.push(checkbox.value);
+            });
+            applicationState.jobTypes = selectedTypes;
+        }
+
+        // File handling
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processFile(file);
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('dragover');
+        }
+
+        function handleFileDrop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                processFile(files[0]);
+            }
+        }
+
+        function processFile(file) {
+            // Validate file
+            const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            if (!validTypes.includes(file.type)) {
+                showNotification('Formato de archivo no válido. Use PDF, DOC o DOCX.', 'error');
+                return;
+            }
+
+            if (file.size > maxSize) {
+                showNotification('El archivo es demasiado grande. Máximo 5MB permitido.', 'error');
+                return;
+            }
+
+            // Add file to uploaded files
+            applicationState.currentCV = file;
+            applicationState.uploadedCVs++;
+            
+            displayUploadedFile(file);
+            updateStats();
+            showNotification('CV subido exitosamente', 'success');
+        }
+
+        function displayUploadedFile(file) {
+            const container = document.getElementById('uploadedFiles');
+            const fileElement = document.createElement('div');
+            fileElement.className = 'flex items-center justify-between bg-green-50 border border-green-200 rounded-lg p-4';
+            
+            fileElement.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-file-pdf text-green-600 text-xl mr-3"></i>
+                    <div>
+                        <p class="font-medium text-gray-800">${file.name}</p>
+                        <p class="text-sm text-gray-600">${(file.size / (1024 * 1024)).toFixed(2)} MB</p>
+                    </div>
+                </div>
+                <button onclick="removeFile()" class="text-red-600 hover:text-red-800">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            
+            container.innerHTML = '';
+            container.appendChild(fileElement);
+        }
+
+        function removeFile() {
+            applicationState.currentCV = null;
+            applicationState.uploadedCVs = Math.max(0, applicationState.uploadedCVs - 1);
+            document.getElementById('uploadedFiles').innerHTML = '';
+            updateStats();
+            showNotification('CV eliminado', 'info');
+        }
+
+        // Application process
+        function startApplicationProcess() {
+            if (!applicationState.currentCV) {
+                showNotification('Por favor, sube tu CV antes de comenzar las postulaciones', 'error');
+                return;
+            }
+
+            const location = document.getElementById('location').value;
+            const jobArea = document.getElementById('jobArea').value;
+
+            if (!location || !jobArea) {
+                showNotification('Por favor, completa la ubicación y área de trabajo', 'error');
+                return;
+            }
+
+            if (applicationState.selectedPlatforms.length === 0) {
+                showNotification('Por favor, selecciona al menos una plataforma de búsqueda', 'error');
+                return;
+            }
+
+            if (applicationState.selectedSkills.length === 0) {
+                showNotification('Recomendamos agregar al menos algunas habilidades para mejorar las postulaciones', 'warning');
+            }
+
+            applicationState.isRunning = true;
+            applicationState.isPaused = false;
+            
+            updateControlButtons();
+            showNotification(`Proceso iniciado en ${applicationState.selectedPlatforms.length} plataforma(s)`, 'success');
+            
+            // Start the application loop
+            startApplicationLoop();
+        }
+
+        function pauseApplicationProcess() {
+            applicationState.isPaused = !applicationState.isPaused;
+            const pauseBtn = document.getElementById('pauseApplications');
+            
+            if (applicationState.isPaused) {
+                pauseBtn.innerHTML = '<i class="fas fa-play mr-2"></i>Reanudar Proceso';
+                showNotification('Proceso pausado', 'info');
+            } else {
+                pauseBtn.innerHTML = '<i class="fas fa-pause mr-2"></i>Pausar Proceso';
+                showNotification('Proceso reanudado', 'success');
+            }
+        }
+
+        function stopApplicationProcess() {
+            applicationState.isRunning = false;
+            applicationState.isPaused = false;
+            
+            updateControlButtons();
+            showNotification('Proceso detenido', 'info');
+        }
+
+        function startApplicationLoop() {
+            if (!applicationState.isRunning) return;
+
+            const interval = setInterval(() => {
+                if (!applicationState.isRunning) {
+                    clearInterval(interval);
+                    return;
+                }
+
+                if (applicationState.isPaused) return;
+
+                if (applicationState.todayApplications >= 30) {
+                    stopApplicationProcess();
+                    showNotification('Meta diaria completada: 30 aplicaciones enviadas', 'success');
+                    return;
+                }
+
+                // Simulate application
+                simulateJobApplication();
+                
+            }, 2000 + Math.random() * 3000); // Random delay between 2-5 seconds
+        }
+
+        function simulateJobApplication() {
+            // Select a random platform from selected platforms
+            const selectedPlatforms = applicationState.selectedPlatforms;
+            if (selectedPlatforms.length === 0) return;
+            
+            const randomPlatform = selectedPlatforms[Math.floor(Math.random() * selectedPlatforms.length)];
+            const platformJobs = mockJobsByPlatform[randomPlatform] || [];
+            
+            if (platformJobs.length === 0) return;
+            
+            const job = platformJobs[Math.floor(Math.random() * platformJobs.length)];
+            
+            // Try to match with selected positions if any
+            let selectedPosition = job.position;
+            if (applicationState.selectedPositions.length > 0) {
+                const matchingPosition = applicationState.selectedPositions.find(pos => 
+                    job.position.toLowerCase().includes(pos.toLowerCase()) || 
+                    pos.toLowerCase().includes(job.position.toLowerCase())
+                );
+                if (matchingPosition) {
+                    selectedPosition = matchingPosition;
+                }
+            }
+            
+            const application = {
+                company: job.company,
+                position: selectedPosition,
+                platform: randomPlatform.charAt(0).toUpperCase() + randomPlatform.slice(1),
+                status: 'Enviado',
+                date: new Date().toLocaleString('es-ES'),
+                salary: job.salary || 'No especificado',
+                skills: applicationState.selectedSkills.slice(0, 3).join(', ') || 'No especificadas'
+            };
+
+            applicationState.applications.unshift(application);
+            applicationState.totalApplications++;
+            applicationState.todayApplications++;
+
+            updateStats();
+            updateApplicationLog();
+            updateRecentApplications();
+            updateProgress();
+            
+            showNotification(`Aplicación enviada a ${job.company} en ${application.platform}`, 'success');
+        }
+
+        // UI Updates
+        function updateStats() {
+            document.getElementById('uploadedCVs').textContent = applicationState.uploadedCVs;
+            document.getElementById('totalApplications').textContent = applicationState.totalApplications;
+            document.getElementById('todayApplications').textContent = applicationState.todayApplications;
+            document.getElementById('pendingApplications').textContent = Math.floor(Math.random() * 5) + 1;
+            document.getElementById('responseRate').textContent = Math.floor(Math.random() * 15) + 5 + '%';
+        }
+
+        function updateProgress() {
+            const progress = Math.min((applicationState.todayApplications / 30) * 100, 100);
+            document.getElementById('dailyProgress').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${applicationState.todayApplications} de 30 completadas`;
+        }
+
+        function updateControlButtons() {
+            const startBtn = document.getElementById('startApplications');
+            const pauseBtn = document.getElementById('pauseApplications');
+            const stopBtn = document.getElementById('stopApplications');
+
+            if (applicationState.isRunning) {
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                stopBtn.disabled = false;
+                startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                pauseBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                stopBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                stopBtn.disabled = true;
+                startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                pauseBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                stopBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function updateApplicationLog() {
+            const tbody = document.getElementById('applicationLog');
+            
+            if (applicationState.applications.length === 0) return;
+
+            tbody.innerHTML = '';
+            applicationState.applications.slice(0, 10).forEach(app => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${app.company}</td>
+                    <td class="py-3 px-4">${app.position}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">${app.status}</span>
+                    </td>
+                    <td class="py-3 px-4">${app.date}</td>
+                    <td class="py-3 px-4">${app.platform}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateRecentApplications() {
+            const container = document.getElementById('recentApplications');
+            
+            if (applicationState.applications.length === 0) return;
+
+            container.innerHTML = '';
+            applicationState.applications.slice(0, 5).forEach(app => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between bg-gray-50 rounded-lg p-3';
+                item.innerHTML = `
+                    <div>
+                        <p class="font-medium text-gray-800 text-sm">${app.company}</p>
+                        <p class="text-xs text-gray-600">${app.position}</p>
+                    </div>
+                    <span class="text-xs text-green-600 font-medium">${app.platform}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function updateLastUpdate() {
+            document.getElementById('lastUpdate').textContent = 'Hace unos segundos';
+            setTimeout(updateLastUpdate, 30000); // Update every 30 seconds
+        }
+
+        // Notifications
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            let borderClass, iconClass;
+            
+            switch(type) {
+                case 'error':
+                    borderClass = 'border-l-4 border-red-500';
+                    iconClass = 'fas fa-exclamation-circle text-red-500';
+                    break;
+                case 'success':
+                    borderClass = 'border-l-4 border-green-500';
+                    iconClass = 'fas fa-check-circle text-green-500';
+                    break;
+                case 'warning':
+                    borderClass = 'border-l-4 border-yellow-500';
+                    iconClass = 'fas fa-exclamation-triangle text-yellow-500';
+                    break;
+                default:
+                    borderClass = 'border-l-4 border-blue-500';
+                    iconClass = 'fas fa-info-circle text-blue-500';
+            }
+            
+            notification.className = `notification max-w-sm w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5 ${borderClass}`;
+            
+            notification.innerHTML = `
+                <div class="flex-1 w-0 p-4">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="${iconClass}"></i>
+                        </div>
+                        <div class="ml-3 flex-1">
+                            <p class="text-sm font-medium text-gray-900">${message}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex border-l border-gray-200">
+                    <button onclick="this.parentElement.parentElement.remove()" class="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-sm font-medium text-gray-600 hover:text-gray-500 focus:outline-none">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('notifications').appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Data persistence
+        function loadStoredData() {
+            const stored = localStorage.getItem('jobApplyProData');
+            if (stored) {
+                const data = JSON.parse(stored);
+                applicationState = { ...applicationState, ...data };
+                updateStats();
+                updateApplicationLog();
+                updateRecentApplications();
+                updateProgress();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('jobApplyProData', JSON.stringify(applicationState));
+        }
+
+        // Save data periodically
+        setInterval(saveData, 10000); // Save every 10 seconds
+
+        // Save data before page unload
+        window.addEventListener('beforeunload', saveData);
+    </script>
+</body>
+</html>
+
